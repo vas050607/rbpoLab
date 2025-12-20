@@ -28,7 +28,7 @@ public class CourierController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Courier> getCourierById(@PathVariable Long id) {
+    public ResponseEntity<Courier> getCourierById(@PathVariable String id) {
         Optional<Courier> courier = courierService.findById(id);
         return courier.map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -41,7 +41,7 @@ public class CourierController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Courier> updateCourier(@PathVariable Long id, @RequestBody Courier courier) {
+    public ResponseEntity<Courier> updateCourier(@PathVariable String id, @RequestBody Courier courier) {
         try {
             Courier updatedCourier = courierService.update(id, courier);
             return ResponseEntity.ok(updatedCourier);
@@ -51,7 +51,7 @@ public class CourierController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCourier(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteCourier(@PathVariable String id) {
         try {
             courierService.delete(id);
             return ResponseEntity.noContent().build();
@@ -91,7 +91,7 @@ public class CourierController {
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<Courier> updateCourierStatus(@PathVariable Long id, @RequestParam String status) {
+    public ResponseEntity<Courier> updateCourierStatus(@PathVariable String id, @RequestParam String status) {
         try {
             Courier updatedCourier = courierService.updateStatus(id, status);
             return ResponseEntity.ok(updatedCourier);
@@ -101,7 +101,7 @@ public class CourierController {
     }
 
     @PatchMapping("/{id}/active")
-    public ResponseEntity<Courier> updateCourierActiveStatus(@PathVariable Long id, @RequestParam boolean active) {
+    public ResponseEntity<Courier> updateCourierActiveStatus(@PathVariable String id, @RequestParam boolean active) {
         try {
             Courier updatedCourier = courierService.setActiveStatus(id, active);
             return ResponseEntity.ok(updatedCourier);
@@ -111,7 +111,7 @@ public class CourierController {
     }
 
     @PatchMapping("/{id}/max-deliveries")
-    public ResponseEntity<Courier> updateMaxDeliveries(@PathVariable Long id, @RequestParam Integer maxDeliveries) {
+    public ResponseEntity<Courier> updateMaxDeliveries(@PathVariable String id, @RequestParam Integer maxDeliveries) {
         try {
             Courier courier = courierService.findById(id)
                     .orElseThrow(() -> new RuntimeException("Курьер не найден"));

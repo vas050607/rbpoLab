@@ -28,7 +28,7 @@ public class SenderController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Sender> getSenderById(@PathVariable Long id) {
+    public ResponseEntity<Sender> getSenderById(@PathVariable String id) {
         Optional<Sender> sender = senderService.findById(id);
         return sender.map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -36,12 +36,16 @@ public class SenderController {
 
     @PostMapping
     public ResponseEntity<Sender> createSender(@RequestBody Sender sender) {
-        Sender savedSender = senderService.save(sender);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedSender);
+        try {
+            Sender savedSender = senderService.save(sender);
+            return ResponseEntity.status(HttpStatus.CREATED).body(savedSender);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Sender> updateSender(@PathVariable Long id, @RequestBody Sender sender) {
+    public ResponseEntity<Sender> updateSender(@PathVariable String id, @RequestBody Sender sender) {
         try {
             Sender updatedSender = senderService.update(id, sender);
             return ResponseEntity.ok(updatedSender);
@@ -51,7 +55,7 @@ public class SenderController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteSender(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteSender(@PathVariable String id) {
         try {
             senderService.delete(id);
             return ResponseEntity.noContent().build();

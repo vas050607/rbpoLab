@@ -5,7 +5,7 @@ import java.util.Objects;
 public class Courier {
 
     // Поля класса
-    private Long id;
+    private String id;
     private String firstName;
     private String lastName;
     private String phone;
@@ -22,7 +22,7 @@ public class Courier {
         this.maxActiveDeliveries = 3;
     }
 
-    public Courier(Long id, String firstName, String lastName, String phone, String vehicleType) {
+    public Courier(String id, String firstName, String lastName, String phone, String vehicleType) {
         this();
         this.id = id;
         this.firstName = firstName;
@@ -31,7 +31,7 @@ public class Courier {
         this.vehicleType = vehicleType;
     }
 
-    public Courier(Long id, String firstName, String lastName, String phone, String email,
+    public Courier(String id, String firstName, String lastName, String phone, String email,
                    String vehicleType, String vehicleDetails, String status,
                    boolean active, Integer maxActiveDeliveries) {
         this.id = id;
@@ -46,11 +46,11 @@ public class Courier {
         this.maxActiveDeliveries = maxActiveDeliveries;
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -129,6 +129,7 @@ public class Courier {
     public void setMaxActiveDeliveries(Integer maxActiveDeliveries) {
         this.maxActiveDeliveries = maxActiveDeliveries;
     }
+
 
     @Override
     public boolean equals(Object o) {

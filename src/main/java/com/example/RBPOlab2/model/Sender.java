@@ -4,7 +4,7 @@ import java.util.Objects;
 
 public class Sender {
 
-    private Long id;
+    private String id;
     private String name;
     private String phone;
     private String email;
@@ -13,14 +13,14 @@ public class Sender {
     public Sender() {
     }
 
-    public Sender(Long id, String name, String phone, String address) {
+    public Sender(String id, String name, String phone, String address) {
         this.id = id;
         this.name = name;
         this.phone = phone;
         this.address = address;
     }
 
-    public Sender(Long id, String name, String phone, String email, String address) {
+    public Sender(String id, String name, String phone, String email, String address) {
         this.id = id;
         this.name = name;
         this.phone = phone;
@@ -28,11 +28,11 @@ public class Sender {
         this.address = address;
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

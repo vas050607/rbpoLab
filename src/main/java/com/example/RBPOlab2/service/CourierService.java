@@ -4,18 +4,27 @@ import com.example.RBPOlab2.model.Courier;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class CourierService {
 
-    private final Map<Long, Courier> couriers = new HashMap<>();
-    private final AtomicLong idCounter = new AtomicLong(1);
+    private final Map<String, Courier> couriers = new HashMap<>();
 
     public Courier save(Courier courier) {
-        if (courier.getId() == null) {
-            courier.setId(idCounter.getAndIncrement());
+        if (courier.getId() == null || courier.getId().trim().isEmpty()) {
+            throw new RuntimeException("ID курьера обязателен и не может быть пустым");
         }
+        if (couriers.containsKey(courier.getId())) {
+            throw new RuntimeException("Курьер с ID '" + courier.getId() + "' уже существует");
+        }
+
+        if (courier.getStatus() == null) {
+            courier.setStatus("Свободен");
+        }
+        if (courier.getMaxActiveDeliveries() == null) {
+            courier.setMaxActiveDeliveries(3);
+        }
+
         couriers.put(courier.getId(), courier);
         return courier;
     }
@@ -24,11 +33,11 @@ public class CourierService {
         return new ArrayList<>(couriers.values());
     }
 
-    public Optional<Courier> findById(Long id) {
+    public Optional<Courier> findById(String id) {
         return Optional.ofNullable(couriers.get(id));
     }
 
-    public Courier update(Long id, Courier courier) {
+    public Courier update(String id, Courier courier) {
         if (!couriers.containsKey(id)) {
             throw new RuntimeException("Курьер не найден с id: " + id);
         }
@@ -37,7 +46,7 @@ public class CourierService {
         return courier;
     }
 
-    public void delete(Long id) {
+    public void delete(String id) {
         couriers.remove(id);
     }
 
@@ -72,7 +81,7 @@ public class CourierService {
                 .toList();
     }
 
-    public Courier updateStatus(Long id, String status) {
+    public Courier updateStatus(String id, String status) {
         Courier courier = findById(id)
                 .orElseThrow(() -> new RuntimeException("Курьер не найден с id: " + id));
         courier.setStatus(status);
@@ -80,7 +89,7 @@ public class CourierService {
         return courier;
     }
 
-    public Courier setActiveStatus(Long id, boolean active) {
+    public Courier setActiveStatus(String id, boolean active) {
         Courier courier = findById(id)
                 .orElseThrow(() -> new RuntimeException("Курьер не найден с id: " + id));
         courier.setActive(active);

@@ -4,18 +4,19 @@ import com.example.RBPOlab2.model.Recipient;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class RecipientService {
-
-    private final Map<Long, Recipient> recipients = new HashMap<>();
-    private final AtomicLong idCounter = new AtomicLong(1);
-
+    private final Map<String, Recipient> recipients = new HashMap<>();
     public Recipient save(Recipient recipient) {
-        if (recipient.getId() == null) {
-            recipient.setId(idCounter.getAndIncrement());
+        if (recipient.getId() == null || recipient.getId().trim().isEmpty()) {
+            throw new RuntimeException("ID получателя обязателен и не может быть пустым");
         }
+
+        if (recipients.containsKey(recipient.getId())) {
+            throw new RuntimeException("Получатель с ID '" + recipient.getId() + "' уже существует");
+        }
+
         recipients.put(recipient.getId(), recipient);
         return recipient;
     }
@@ -24,11 +25,11 @@ public class RecipientService {
         return new ArrayList<>(recipients.values());
     }
 
-    public Optional<Recipient> findById(Long id) {
+    public Optional<Recipient> findById(String id) {
         return Optional.ofNullable(recipients.get(id));
     }
 
-    public Recipient update(Long id, Recipient recipient) {
+    public Recipient update(String id, Recipient recipient) {
         if (!recipients.containsKey(id)) {
             throw new RuntimeException("Получатель не найден с id: " + id);
         }
@@ -37,7 +38,7 @@ public class RecipientService {
         return recipient;
     }
 
-    public void delete(Long id) {
+    public void delete(String id) {
         recipients.remove(id);
     }
 

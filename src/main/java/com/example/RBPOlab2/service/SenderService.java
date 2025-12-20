@@ -4,18 +4,21 @@ import com.example.RBPOlab2.model.Sender;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class SenderService {
 
-    private final Map<Long, Sender> senders = new HashMap<>();
-    private final AtomicLong idCounter = new AtomicLong(1);
+    private final Map<String, Sender> senders = new HashMap<>();
 
     public Sender save(Sender sender) {
-        if (sender.getId() == null) {
-            sender.setId(idCounter.getAndIncrement());
+        if (sender.getId() == null || sender.getId().trim().isEmpty()) {
+            throw new RuntimeException("ID отправителя обязателен и не может быть пустым");
         }
+
+        if (senders.containsKey(sender.getId())) {
+            throw new RuntimeException("Отправитель с ID '" + sender.getId() + "' уже существует");
+        }
+
         senders.put(sender.getId(), sender);
         return sender;
     }
@@ -24,11 +27,11 @@ public class SenderService {
         return new ArrayList<>(senders.values());
     }
 
-    public Optional<Sender> findById(Long id) {
+    public Optional<Sender> findById(String id) {
         return Optional.ofNullable(senders.get(id));
     }
 
-    public Sender update(Long id, Sender sender) {
+    public Sender update(String id, Sender sender) {
         if (!senders.containsKey(id)) {
             throw new RuntimeException("Отправитель не найден с id: " + id);
         }
@@ -37,7 +40,7 @@ public class SenderService {
         return sender;
     }
 
-    public void delete(Long id) {
+    public void delete(String id) {
         senders.remove(id);
     }
 

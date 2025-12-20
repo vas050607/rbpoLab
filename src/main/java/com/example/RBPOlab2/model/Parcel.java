@@ -6,7 +6,7 @@ public class Parcel {
 
     private Long id;
     private String description;
-    private double weight;
+    private Double weight;
     private String dimensions;
     private String status;
 
@@ -16,7 +16,7 @@ public class Parcel {
     public Parcel() {
     }
 
-    public Parcel(Long id, String description, double weight, String dimensions,
+    public Parcel(Long id, String description, Double weight, String dimensions,
                   Sender sender, Recipient recipient) {
         this.id = id;
         this.description = description;
@@ -47,7 +47,7 @@ public class Parcel {
         return weight;
     }
 
-    public void setWeight(double weight) {
+    public void setWeight(Double weight) {
         this.weight = weight;
     }
 

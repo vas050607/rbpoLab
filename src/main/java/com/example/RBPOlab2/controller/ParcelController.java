@@ -67,13 +67,13 @@ public class ParcelController {
     }
 
     @GetMapping("/sender/{senderId}")
-    public ResponseEntity<List<Parcel>> getParcelsBySender(@PathVariable Long senderId) {
+    public ResponseEntity<List<Parcel>> getParcelsBySender(@PathVariable String senderId) {
         List<Parcel> parcels = parcelService.findBySenderId(senderId);
         return ResponseEntity.ok(parcels);
     }
 
     @GetMapping("/recipient/{recipientId}")
-    public ResponseEntity<List<Parcel>> getParcelsByRecipient(@PathVariable Long recipientId) {
+    public ResponseEntity<List<Parcel>> getParcelsByRecipient(@PathVariable String recipientId) {
         List<Parcel> parcels = parcelService.findByRecipientId(recipientId);
         return ResponseEntity.ok(parcels);
     }

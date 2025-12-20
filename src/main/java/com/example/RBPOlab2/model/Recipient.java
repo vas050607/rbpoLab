@@ -4,7 +4,7 @@ import java.util.Objects;
 
 public class Recipient {
 
-    private Long id;
+    private String id;
     private String name;
     private String phone;
     private String email;
@@ -14,14 +14,14 @@ public class Recipient {
     public Recipient() {
     }
 
-    public Recipient(Long id, String name, String phone, String deliveryAddress) {
+    public Recipient(String id, String name, String phone, String deliveryAddress) {
         this.id = id;
         this.name = name;
         this.phone = phone;
         this.deliveryAddress = deliveryAddress;
     }
 
-    public Recipient(Long id, String name, String phone, String email,
+    public Recipient(String id, String name, String phone, String email,
                      String deliveryAddress, String deliveryInstructions) {
         this.id = id;
         this.name = name;
@@ -31,11 +31,11 @@ public class Recipient {
         this.deliveryInstructions = deliveryInstructions;
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

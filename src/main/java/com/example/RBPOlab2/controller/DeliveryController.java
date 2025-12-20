@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,7 +33,7 @@ public class DeliveryController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Delivery> getDeliveryById(@PathVariable Long id) {
+    public ResponseEntity<Delivery> getDeliveryById(@PathVariable String id) {
         Optional<Delivery> delivery = deliveryService.findById(id);
         return delivery.map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -40,12 +41,20 @@ public class DeliveryController {
 
     @PostMapping
     public ResponseEntity<Delivery> createDelivery(@RequestBody Delivery delivery) {
-        Delivery savedDelivery = deliveryService.save(delivery);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedDelivery);
+        try {
+            if (delivery.getStatus() == null) {
+                delivery.setStatus("CREATED");
+            }
+
+            Delivery savedDelivery = deliveryService.save(delivery);
+            return ResponseEntity.status(HttpStatus.CREATED).body(savedDelivery);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Delivery> updateDelivery(@PathVariable Long id, @RequestBody Delivery delivery) {
+    public ResponseEntity<Delivery> updateDelivery(@PathVariable String id, @RequestBody Delivery delivery) {
         try {
             Delivery updatedDelivery = deliveryService.update(id, delivery);
             return ResponseEntity.ok(updatedDelivery);
@@ -55,20 +64,13 @@ public class DeliveryController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteDelivery(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteDelivery(@PathVariable String id) {
         try {
             deliveryService.delete(id);
             return ResponseEntity.noContent().build();
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
-    }
-
-    @GetMapping("/tracking/{trackingNumber}")
-    public ResponseEntity<Delivery> getDeliveryByTrackingNumber(@PathVariable String trackingNumber) {
-        Optional<Delivery> delivery = deliveryService.findByTrackingNumber(trackingNumber);
-        return delivery.map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/status/{status}")
@@ -84,13 +86,13 @@ public class DeliveryController {
     }
 
     @GetMapping("/courier/{courierId}")
-    public ResponseEntity<List<Delivery>> getDeliveriesByCourier(@PathVariable Long courierId) {
+    public ResponseEntity<List<Delivery>> getDeliveriesByCourier(@PathVariable String courierId) {
         List<Delivery> deliveries = deliveryService.findByCourierId(courierId);
         return ResponseEntity.ok(deliveries);
     }
 
     @GetMapping("/courier/{courierId}/active")
-    public ResponseEntity<List<Delivery>> getActiveDeliveriesByCourier(@PathVariable Long courierId) {
+    public ResponseEntity<List<Delivery>> getActiveDeliveriesByCourier(@PathVariable String courierId) {
         List<Delivery> deliveries = deliveryService.findActiveDeliveriesByCourierId(courierId);
         return ResponseEntity.ok(deliveries);
     }
@@ -102,7 +104,7 @@ public class DeliveryController {
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<Delivery> updateDeliveryStatus(@PathVariable Long id, @RequestParam String status) {
+    public ResponseEntity<Delivery> updateDeliveryStatus(@PathVariable String id, @RequestParam String status) {
         try {
             Delivery updatedDelivery = deliveryService.updateStatus(id, status);
             return ResponseEntity.ok(updatedDelivery);
@@ -112,17 +114,13 @@ public class DeliveryController {
     }
 
     @PatchMapping("/{id}/assign")
-    public ResponseEntity<Delivery> assignDeliveryToCourier(@PathVariable Long id, @RequestParam Long courierId) {
+    public ResponseEntity<Delivery> assignDeliveryToCourier(@PathVariable String id, @RequestParam String courierId) {
         try {
-            Courier courier = courierService.findById(courierId)
-                    .orElseThrow(() -> new RuntimeException("Курьер не найден"));
-
-            if (!deliveryService.canCourierAcceptDelivery(courierId, courierService)) {
-                return ResponseEntity.status(HttpStatus.CONFLICT)
-                        .body(null);
+            if (!deliveryService.canCourierAcceptDelivery(courierId)) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(null);
             }
 
-            Delivery assignedDelivery = deliveryService.assignToCourier(id, courier);
+            Delivery assignedDelivery = deliveryService.assignToCourier(id, courierId);
             return ResponseEntity.ok(assignedDelivery);
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
@@ -131,7 +129,7 @@ public class DeliveryController {
 
     @PatchMapping("/{id}/deliver")
     public ResponseEntity<Delivery> markDeliveryAsDelivered(
-            @PathVariable Long id,
+            @PathVariable String id,
             @RequestParam String proofOfDelivery,
             @RequestParam(required = false) String notes) {
         try {
@@ -143,8 +141,8 @@ public class DeliveryController {
     }
 
     @GetMapping("/courier/{courierId}/can-accept")
-    public ResponseEntity<Boolean> canCourierAcceptDelivery(@PathVariable Long courierId) {
-        boolean canAccept = deliveryService.canCourierAcceptDelivery(courierId, courierService);
+    public ResponseEntity<Boolean> canCourierAcceptDelivery(@PathVariable String courierId) {
+        boolean canAccept = deliveryService.canCourierAcceptDelivery(courierId);
         return ResponseEntity.ok(canAccept);
     }
 }
